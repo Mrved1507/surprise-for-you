@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 🌸</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    overflow:hidden;
+    background:linear-gradient(135deg,#f9a8d4,#f3e8ff);
+    font-family:Inter, sans-serif;
+}
+#bg{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+.step{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    transform:translateY(20px);
+    transition:all .8s cubic-bezier(.16,1,.3,1);
+    pointer-events:none;
+    z-index:5;
+}
+.step.active{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+}
+.card{
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(12px);
+    border-radius:20px;
+    padding:30px;
+    max-width:400px;
+    width:90%;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+</style>
+</head>
+
+<body>
+
+<!-- 3D Flower Background -->
+<div id="bg"></div>
+
+<!-- Progress Bar -->
+<div class="fixed top-4 left-1/2 -translate-x-1/2 w-4/5 max-w-xs h-1 bg-white/40 rounded z-10">
+    <div id="bar" class="h-full w-0 bg-pink-500 rounded transition-all"></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="step active" id="s1">
+    <div class="card">
+        <div class="text-4xl mb-3 animate-pulse">🌸</div>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent">
+            Hey Shree
+        </h1>
+        <p class="mt-4 text-gray-700">I made something small for you…</p>
+        <button onclick="go(2)" class="mt-6 px-6 py-2 rounded-full bg-pink-500 text-white font-semibold">
+            Continue
+        </button>
+    </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="s2">
+    <div class="card">
+        <div class="text-4xl mb-3">😊</div>
+        <h2 class="text-2xl font-bold text-pink-600">I enjoy talking to you</h2>
+        <p class="mt-4 text-gray-700">
+            Your vibe feels calm, genuine, and nice to be around.
+        </p>
+        <button onclick="go(3)" class="mt-6 px-6 py-2 rounded-full bg-pink-500 text-white font-semibold">
+            Next
+        </button>
+    </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="s3">
+    <div class="card">
+        <div class="text-4xl mb-3">✨</div>
+        <h2 class="text-2xl font-bold text-pink-600">So I wanted to ask…</h2>
+        <p class="mt-4 text-gray-700">
+            Nothing complicated. Just something honest.
+        </p>
+        <button onclick="go(4)" class="mt-6 px-6 py-2 rounded-full bg-pink-500 text-white font-semibold">
+            Okay
+        </button>
+    </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step" id="s4">
+    <div class="card">
+        <div class="text-4xl mb-3 animate-pulse">💌</div>
+        <h2 class="text-2xl font-bold text-pink-600">
+            Will you be my friend?
+            Take your time to think🌸
+            Take screenshot🙂 of your answer and send me🎉
+        </h2>
+
+        <div class="mt-6 flex justify-center gap-4">
+            <button onclick="yes()" class="px-6 py-2 rounded-full bg-pink-500 text-white font-semibold">
+                Yes 🌸
+            </button>
+            <button onclick="no()" class="px-6 py-2 rounded-full bg-gray-300 text-gray-700 font-semibold">
+                No 🙂
+            </button>
+        </div>
+
+        <p id="msg" class="mt-4 text-pink-600 font-semibold"></p>
+    </div>
+</div>
+
+<script>
+/* Steps */
+let step=1;
+const total=4;
+function go(n){
+    document.getElementById("s"+step).classList.remove("active");
+    step=n;
+    document.getElementById("s"+step).classList.add("active");
+    document.getElementById("bar").style.width=((step-1)/(total-1))*100+"%";
+}
+
+/* YES / NO */
+function yes(){
+    document.getElementById("msg").innerText="You just made my day 😄🌸";
+    confetti({
+        particleCount:160,
+        spread:70,
+        origin:{y:0.6},
+        colors:["#f472b6","#f9a8d4","#fbcfe8"]
+    });
+}
+function no(){
+    document.getElementById("msg").innerText="That’s okay 😊 I still wish you happiness.";
+}
+
+/* 3D FLOWERS BACKGROUND */
+const container=document.getElementById("bg");
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
+camera.position.z=30;
+
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff,0.8));
+const light=new THREE.DirectionalLight(0xffffff,0.6);
+light.position.set(5,5,5);
+scene.add(light);
+
+const flowers=[];
+const colors=[0xffb6c1,0xffc0cb,0xf472b6,0xf9a8d4,0xfbcfe8];
+
+for(let i=0;i<40;i++){
+    const geo=new THREE.CircleGeometry(Math.random()*0.6+0.3,6);
+    const mat=new THREE.MeshStandardMaterial({
+        color:colors[Math.floor(Math.random()*colors.length)],
+        side:THREE.DoubleSide,
+        transparent:true,
+        opacity:.9
+    });
+    const f=new THREE.Mesh(geo,mat);
+    f.position.set(
+        (Math.random()-.5)*50,
+        (Math.random()-.5)*50,
+        (Math.random()-.5)*50
+    );
+    f.rotation.z=Math.random()*Math.PI;
+    f.userData={speed:Math.random()*0.01+0.003};
+    scene.add(f);
+    flowers.push(f);
+}
+
+function animate(){
+    requestAnimationFrame(animate);
+    flowers.forEach(f=>{
+        f.rotation.z+=f.userData.speed;
+        f.position.y+=0.02;
+        if(f.position.y>30) f.position.y=-30;
+    });
+    renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+
+</body>
+</html>
